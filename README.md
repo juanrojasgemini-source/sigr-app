@@ -16,5 +16,13 @@ SIGR es una aplicación web para la gestión centralizada de un restaurante, inc
 - Reservas
 - Reportes y Caja
 
+##Adaptación y adecuación del proyecto
+Proyecto adaptado y adecuado a los requerimientos académicos de la Corporación Universitaria Tecnológica del Oriente por los siguientes participantes:
+
+Eliecer Alexander Sánchez Quintero
+Ivan Darío Numpaque Pulido
+Juan José Córdoba Eraso
+Juan Carlos Benítez Rojas
+
 ## Versión
 v1.0-alpha (Línea Base)
