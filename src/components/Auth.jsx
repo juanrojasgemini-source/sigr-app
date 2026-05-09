@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 function Auth({ onLogin }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('admin@sigr.com');
+  const [password, setPassword] = useState('123456');
 
   const handleSubmit = (e) => {
     e.preventDefault();
