@@ -13,15 +13,20 @@ function Auth({ onLogin }) {
 
   return (
     <div className="auth-container">
+      <div className="auth-background-blobs">
+        <div className="blob blob-1"></div>
+        <div className="blob blob-2"></div>
+      </div>
+      
       <div className="glass-panel auth-box">
         <div>
           <h2>SIGR</h2>
-          <p style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
+          <p className="auth-subtitle">
             Sistema Integral de Gestión de Restaurante
           </p>
         </div>
         
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div className="input-group">
             <label>Correo Electrónico</label>
             <input 
@@ -42,12 +47,12 @@ function Auth({ onLogin }) {
               required 
             />
           </div>
-          <button type="submit" className="btn" style={{ marginTop: '8px' }}>
+          <button type="submit" className="btn">
             Iniciar Sesión
           </button>
         </form>
         
-        <p style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+        <p style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '8px' }}>
           Versión 1.0-alpha Línea Base
         </p>
       </div>
