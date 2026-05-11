@@ -1,13 +1,278 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>sigr-app</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGR - Sistema Integral de Gestión de Restaurante</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ============ CLIENT VIEW (sin login) ============ -->
+  <div id="client-view" class="client-view">
+    <header class="client-header">
+      <div class="client-header-brand">
+        <span class="client-logo">🍽️</span>
+        <div><h1>SIGR</h1><small>Menú y Reservas</small></div>
+      </div>
+      <nav class="client-nav" id="client-nav">
+        <a href="#" class="client-nav-item active" data-cmod="reserve">📅 Reserva</a>
+        <a href="#" class="client-nav-item" data-cmod="menu">🍕 Menú Digital</a>
+      </nav>
+      <button class="btn btn-outline" onclick="showStaffLogin()">👤 Personal</button>
+    </header>
+
+    <div class="client-content">
+      <!-- Client: Reserve -->
+      <section id="cmodule-reserve" class="cmodule active">
+        <div class="client-hero">
+          <h2>Reserva tu Mesa</h2>
+          <p>Selecciona fecha, hora y personas para disfrutar de nuestra experiencia culinaria.</p>
+        </div>
+        <div class="reserve-form-card">
+          <div class="reserve-form-grid">
+            <div class="form-group"><label>Nombre</label><input type="text" id="client-res-name" placeholder="Tu nombre"></div>
+            <div class="form-group"><label>Teléfono</label><input type="text" id="client-res-phone" placeholder="Teléfono"></div>
+            <div class="form-group"><label>Personas</label><input type="number" id="client-res-guests" min="1" value="2"></div>
+            <div class="form-group"><label>Mesa</label>
+              <select id="client-res-table">
+                <option value="1">Mesa 1 (2 pers)</option>
+                <option value="2">Mesa 2 (4 pers)</option>
+                <option value="3">Mesa 3 (6 pers)</option>
+                <option value="4">Mesa 4 (2 pers)</option>
+                <option value="5">Mesa 5 (4 pers)</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Fecha</label><input type="date" id="client-res-date"></div>
+            <div class="form-group"><label>Hora</label><input type="time" id="client-res-time" value="20:00"></div>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="clientReserve()" style="margin-top:1rem;">Reservar Ahora</button>
+        </div>
+        <div id="client-reservation-result" style="display:none;" class="client-success-card">
+          <div class="success-icon">✅</div>
+          <h3>¡Reserva Confirmada!</h3>
+          <p id="client-reservation-detail"></p>
+          <button class="btn btn-primary" onclick="clientGoToMenu()">Ver Menú y Pedir →</button>
+        </div>
+      </section>
+
+      <!-- Client: Menu Digital -->
+      <section id="cmodule-menu" class="cmodule">
+        <div class="client-hero">
+          <h2>Menú Digital</h2>
+          <p>Explora nuestros platos y arma tu pedido. ¡Buen provecho!</p>
+        </div>
+
+        <div class="client-menu-categories" id="client-menu-categories"></div>
+
+        <div class="client-menu-grid" id="client-menu-grid"></div>
+
+        <!-- Client Cart (floating) -->
+        <div class="client-cart-floating" id="client-cart-floating" style="display:none;" onclick="toggleClientCart()">
+          <span>🛒</span>
+          <span id="client-cart-badge">0</span>
+        </div>
+
+        <!-- Client Cart Panel -->
+        <div class="client-cart-panel" id="client-cart-panel">
+          <div class="client-cart-panel-header">
+            <h3>Tu Pedido</h3>
+            <button class="btn-close" onclick="toggleClientCart()">&times;</button>
+          </div>
+          <div class="client-cart-panel-body" id="client-cart-panel-body">
+            <p class="text-muted" style="text-align:center;padding:2rem;">Agrega platos del menú</p>
+          </div>
+          <div class="client-cart-panel-footer">
+            <div class="client-cart-total">
+              <span>Total:</span>
+              <span id="client-cart-total">$0.00</span>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="clientPlaceOrder()">Enviar Pedido</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Client Footer -->
+    <footer class="client-footer">
+      <p>🍽️ SIGR — Sistema Integral de Gestión de Restaurante | Modo Cliente</p>
+    </footer>
+  </div>
+
+  <!-- ============ LOGIN MODAL ============ -->
+  <div class="modal-overlay" id="login-overlay" onclick="closeStaffLogin()"></div>
+  <div class="modal" id="login-modal">
+    <div class="modal-header"><h3>👤 Acceso Personal</h3><button class="btn-close" onclick="closeStaffLogin()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Usuario</label><input type="text" id="login-user" value="admin"></div>
+      <div class="form-group"><label>Contraseña</label><input type="password" id="login-pass" value="1234"></div>
+      <div id="login-error" style="display:none;color:var(--danger);font-size:0.85rem;margin-bottom:0.5rem;"></div>
+      <button class="btn btn-primary btn-block" onclick="login()">Iniciar Sesión</button>
+      <p style="margin-top:0.75rem;text-align:center;font-size:0.8rem;color:var(--text-muted);">Admin: admin/1234 | Mesero: mesero/1234</p>
+      <button class="btn btn-secondary btn-block" onclick="closeStaffLogin()" style="margin-top:0.5rem;">← Volver al Menú Cliente</button>
+    </div>
+  </div>
+
+  <!-- ============ STAFF VIEW (login required) ============ -->
+  <div id="staff-view" class="app" style="display:none;">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>🍽️ SIGR</h1>
+        <p id="sidebar-user-info"></p>
+      </div>
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <a href="#" class="nav-item active" data-module="dashboard" data-roles="admin,mesero"><span class="nav-icon">📊</span> Dashboard</a>
+        <a href="#" class="nav-item" data-module="pos" data-roles="admin,mesero"><span class="nav-icon">🛒</span> POS / Nuevo Pedido</a>
+        <a href="#" class="nav-item" data-module="orders" data-roles="admin,mesero"><span class="nav-icon">📋</span> Pedidos</a>
+        <a href="#" class="nav-item" data-module="reservations" data-roles="admin,mesero"><span class="nav-icon">📅</span> Reservas</a>
+        <a href="#" class="nav-item" data-module="menu" data-roles="admin,mesero"><span class="nav-icon">🍕</span> Menú</a>
+        <a href="#" class="nav-item" data-module="users" data-roles="admin"><span class="nav-icon">👥</span> Usuarios</a>
+        <a href="#" class="nav-item" data-module="cash" data-roles="admin"><span class="nav-icon">💰</span> Cierre de Caja</a>
+        <a href="#" class="nav-item" data-module="reports" data-roles="admin"><span class="nav-icon">📈</span> Reportes</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div style="display:flex;gap:0.5rem;">
+          <button class="btn btn-secondary" style="flex:1;font-size:0.8rem;" onclick="switchToClientView()">🍽️ Clientes</button>
+          <button class="btn btn-secondary" style="flex:1;font-size:0.8rem;" onclick="logout()">Salir</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main-content">
+      <!-- Dashboard -->
+      <section id="module-dashboard" class="module active">
+        <div class="module-header"><h2>Dashboard</h2><p id="dashboard-greeting"></p></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-value" id="stat-orders-today">0</div><div class="stat-label">Pedidos Hoy</div></div>
+          <div class="stat-card"><div class="stat-value" id="stat-reservations">0</div><div class="stat-label">Reservas</div></div>
+          <div class="stat-card"><div class="stat-value" id="stat-revenue">$0</div><div class="stat-label">Ingresos Hoy</div></div>
+          <div class="stat-card"><div class="stat-value" id="stat-active-orders">0</div><div class="stat-label">Pedidos Activos</div></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card"><div class="card-header"><h3>Pedidos Recientes</h3></div><div class="card-body"><table class="table"><thead><tr><th>#</th><th>Mesa</th><th>Total</th><th>Estado</th></tr></thead><tbody id="dashboard-orders-body"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3>Reservas Próximas</h3></div><div class="card-body"><table class="table"><thead><tr><th>Cliente</th><th>Mesa</th><th>Hora</th><th>Estado</th></tr></thead><tbody id="dashboard-reservations-body"></tbody></table></div></div>
+        </div>
+      </section>
+
+      <!-- POS -->
+      <section id="module-pos" class="module">
+        <div class="module-header"><h2>POS - Nuevo Pedido</h2></div>
+        <div class="pos-layout">
+          <div class="pos-menu"><div class="pos-categories" id="pos-categories"></div><div class="pos-items" id="pos-items"></div></div>
+          <div class="pos-cart">
+            <div class="pos-cart-header"><h3>Pedido</h3><div class="form-group" style="width:100px;"><label style="font-size:0.8rem;">Mesa</label><input type="number" id="pos-table" min="1" value="1" style="padding:4px;"></div></div>
+            <div class="pos-cart-items" id="pos-cart-items"><p class="text-muted" style="text-align:center;padding:2rem;">Selecciona platos</p></div>
+            <div class="pos-cart-total"><span>Total:</span><span id="pos-cart-total">$0.00</span></div>
+            <button class="btn btn-primary btn-block" onclick="placeOrder()">Confirmar Pedido</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Orders -->
+      <section id="module-orders" class="module">
+        <div class="module-header"><h2>Seguimiento de Pedidos</h2></div>
+        <div class="card"><div class="card-body"><table class="table"><thead><tr><th>#</th><th>Mesa</th><th>Items</th><th>Total</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead><tbody id="orders-table-body"></tbody></table></div></div>
+      </section>
+
+      <!-- Staff Reservations -->
+      <section id="module-reservations" class="module">
+        <div class="module-header"><h2>Reservas</h2><button class="btn btn-primary" onclick="showModal('reservation-modal')">+ Nueva Reserva</button></div>
+        <div class="card"><div class="card-body"><table class="table"><thead><tr><th>#</th><th>Cliente</th><th>Teléfono</th><th>Mesa</th><th>Personas</th><th>Fecha</th><th>Hora</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="reservations-table-body"></tbody></table></div></div>
+      </section>
+
+      <!-- Staff Menu -->
+      <section id="module-menu" class="module">
+        <div class="module-header"><h2>Gestión de Menú</h2><div><button class="btn btn-primary" onclick="showModal('menu-modal')">+ Agregar Plato</button><button class="btn btn-secondary" onclick="showModal('category-modal')">+ Categoría</button></div></div>
+        <div class="staff-menu-grid" id="staff-menu-grid"></div>
+      </section>
+
+      <!-- Users -->
+      <section id="module-users" class="module">
+        <div class="module-header"><h2>Usuarios</h2><button class="btn btn-primary" onclick="showModal('user-modal')">+ Nuevo Usuario</button></div>
+        <div class="card"><div class="card-body"><table class="table"><thead><tr><th>#</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="users-table-body"></tbody></table></div></div>
+      </section>
+
+      <!-- Cash -->
+      <section id="module-cash" class="module">
+        <div class="module-header"><h2>Cierre de Caja</h2><button class="btn btn-primary" onclick="closeCashRegister()">Cerrar Caja</button></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-value" id="cash-total-sales">$0</div><div class="stat-label">Ventas del Día</div></div>
+          <div class="stat-card"><div class="stat-value" id="cash-order-count">0</div><div class="stat-label">Pedidos</div></div>
+          <div class="stat-card"><div class="stat-value" id="cash-average">$0</div><div class="stat-label">Ticket Promedio</div></div>
+          <div class="stat-card"><div class="stat-value" id="cash-pending">0</div><div class="stat-label">Pedidos Pendientes</div></div>
+        </div>
+        <div class="card"><div class="card-header"><h3>Historial de Cierres</h3></div><div class="card-body"><table class="table"><thead><tr><th>Fecha</th><th>Total Ventas</th><th>Pedidos</th><th>Cerrado por</th></tr></thead><tbody id="cash-history-body"></tbody></table></div></div>
+      </section>
+
+      <!-- Reports -->
+      <section id="module-reports" class="module">
+        <div class="module-header"><h2>Reportes de Ventas</h2><div class="report-filters"><select id="report-period" onchange="renderReports()"><option value="today">Hoy</option><option value="week">Esta Semana</option><option value="month">Este Mes</option></select></div></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-value" id="report-total-orders">0</div><div class="stat-label">Pedidos</div></div>
+          <div class="stat-card"><div class="stat-value" id="report-total-revenue">$0</div><div class="stat-label">Ingresos</div></div>
+          <div class="stat-card"><div class="stat-value" id="report-avg-order">$0</div><div class="stat-label">Pedido Promedio</div></div>
+          <div class="stat-card"><div class="stat-value" id="report-top-item">-</div><div class="stat-label">Más Vendido</div></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card"><div class="card-header"><h3>Ingresos por Día</h3></div><div class="card-body"><div class="chart" id="revenue-chart"></div></div></div>
+          <div class="card"><div class="card-header"><h3>Platos Más Vendidos</h3></div><div class="card-body"><div class="chart" id="top-items-chart"></div></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ MODALS ============ -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal()"></div>
+
+  <!-- Reservation Modal (staff) -->
+  <div class="modal" id="reservation-modal">
+    <div class="modal-header"><h3>Nueva Reserva</h3><button class="btn-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Cliente</label><input type="text" id="res-customer"></div>
+      <div class="form-group"><label>Teléfono</label><input type="text" id="res-phone"></div>
+      <div class="form-group"><label>Mesa</label><input type="number" id="res-table" min="1" value="1"></div>
+      <div class="form-group"><label>Personas</label><input type="number" id="res-guests" min="1" value="2"></div>
+      <div class="form-group"><label>Fecha</label><input type="date" id="res-date"></div>
+      <div class="form-group"><label>Hora</label><input type="time" id="res-time" value="20:00"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="saveReservation()">Guardar</button></div>
+  </div>
+
+  <!-- Menu Item Modal (staff) -->
+  <div class="modal" id="menu-modal">
+    <div class="modal-header"><h3 id="menu-modal-title">Nuevo Plato</h3><button class="btn-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="menu-edit-id">
+      <div class="form-group"><label>Nombre</label><input type="text" id="menu-name"></div>
+      <div class="form-group"><label>Categoría</label><select id="menu-category-select"></select></div>
+      <div class="form-group"><label>Precio ($)</label><input type="number" id="menu-price" min="0" step="0.01"></div>
+      <div class="form-group"><label>Descripción</label><textarea id="menu-desc" rows="2"></textarea></div>
+      <div class="form-group"><label>URL de Imagen</label><input type="url" id="menu-image" placeholder="https://ejemplo.com/imagen.jpg"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="saveMenuItem()">Guardar</button></div>
+  </div>
+
+  <!-- Category Modal (staff) -->
+  <div class="modal" id="category-modal">
+    <div class="modal-header"><h3>Nueva Categoría</h3><button class="btn-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Nombre</label><input type="text" id="cat-name"></div>
+      <div class="form-group"><label>Descripción</label><textarea id="cat-desc" rows="2"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="saveCategory()">Guardar</button></div>
+  </div>
+
+  <!-- User Modal (staff) -->
+  <div class="modal" id="user-modal">
+    <div class="modal-header"><h3>Nuevo Usuario</h3><button class="btn-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Nombre</label><input type="text" id="user-name"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="user-email"></div>
+      <div class="form-group"><label>Contraseña</label><input type="password" id="user-pass" value="1234"></div>
+      <div class="form-group"><label>Rol</label><select id="user-role"><option value="mesero">Mesero</option><option value="cocinero">Cocinero</option><option value="admin">Administrador</option><option value="cliente">Cliente</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="saveUser()">Guardar</button></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
 </html>
